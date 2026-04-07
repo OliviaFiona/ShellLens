@@ -5,8 +5,10 @@ import {defineConfig, loadEnv} from 'vite';
 
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, '.', '');
+  // For GitHub Pages deployment, use repo name as base path
+  // e.g., https://username.github.io/repo-name/ -> base should be '/repo-name/'
   return {
-    base: env.VITE_BASE_PATH || '/',
+    base: env.VITE_BASE_PATH || '/ShellLens/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

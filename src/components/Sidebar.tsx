@@ -46,7 +46,7 @@ function SidebarContent({
     <div className="w-[260px] h-full flex flex-col bg-slate-50/50">
       <div className="p-5 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <img src="/logo.svg" alt="ShellLens" className="w-6 h-6 rounded-md" />
+          <img src="./logo.svg" alt="ShellLens" className="w-6 h-6 rounded-md" />
           <h1 className="font-bold text-base tracking-tight">电商详情页洞察</h1>
         </div>
         {onClose && (
@@ -246,7 +246,7 @@ export default function Sidebar(props: SidebarProps) {
           onClick={() => setMobileOpen(true)}
           className="p-1 rounded-lg hover:bg-slate-100"
         >
-          <img src="/logo.svg" alt="ShellLens" className="w-6 h-6 rounded-md" />
+          <img src="./logo.svg" alt="ShellLens" className="w-6 h-6 rounded-md" />
         </button>
         <span className="font-semibold text-sm">电商详情页洞察</span>
         <div className="flex-1" />

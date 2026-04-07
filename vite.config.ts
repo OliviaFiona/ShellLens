@@ -7,8 +7,11 @@ export default defineConfig(({mode}) => {
   const env = loadEnv(mode, '.', '');
   // For GitHub Pages deployment, use repo name as base path
   // e.g., https://username.github.io/repo-name/ -> base should be '/repo-name/'
+  // In development mode, use '/' to avoid API routing issues
+  const isProduction = mode === 'production';
+  const defaultBase = isProduction ? '/ShellLens/' : '/';
   return {
-    base: env.VITE_BASE_PATH || '/ShellLens/',
+    base: env.VITE_BASE_PATH || defaultBase,
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

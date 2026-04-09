@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import {
-  createThumbnail, createComparisonRecord, compressImageIfNeeded,
+  createComparisonRecord, compressImageIfNeeded,
   type HistoryRecord, type AnalysisResult,
 } from "../lib/storage";
 import { getToken } from "../lib/auth";
@@ -140,13 +140,7 @@ export default function MainContent({
     const formData = new FormData();
     formData.append("image", selectedImage);
     formData.append("userInput", submittedUserInput);
-
-    try {
-      const thumbnail = await createThumbnail(selectedImage);
-      formData.append("thumbnail", thumbnail);
-    } catch {
-      // thumbnail is optional, proceed without it
-    }
+    // 注意：thumbnail 现在由后端生成，减少前端上传体积
 
     try {
       const token = getToken();

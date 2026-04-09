@@ -6,6 +6,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import dotenv from "dotenv";
 import fs from "fs";
 import { randomUUID } from "crypto";
+import sharp from "sharp";
 import { registerUser, loginUser } from "./auth";
 import { authMiddleware, AuthRequest } from "./middleware";
 import db from "./db";
@@ -20,7 +21,8 @@ const corsOrigins = (process.env.CORS_ORIGIN || "")
   .filter(Boolean);
 const serveStatic = process.env.SERVE_STATIC !== "false";
 
-app.use(express.json());
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   const allowAnyOrigin = corsOrigins.length === 0;
@@ -510,7 +512,7 @@ app.post("/api/analyze", authMiddleware, upload.single("image"), async (req: Aut
       fs.writeFileSync(imagePath, req.file.buffer);
 
       const normalizedMock = normalizeAnalysisResult({ ...MOCK_RESULT, userInput });
-      const thumbnail = (req.body as any)?.thumbnail || null;
+      const thumbnail = await generateThumbnail(req.file.buffer);
       const stmt = db.prepare("INSERT INTO reports (title, platform, creator_id, result_json, user_input, image_path, allow_download, thumbnail, type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
       const result = stmt.run(normalizedMock.productName, normalizedMock.platform, req.userId, JSON.stringify(normalizedMock), userInput, imageName, 1, thumbnail, "analysis");
 
@@ -558,7 +560,7 @@ app.post("/api/analyze", authMiddleware, upload.single("image"), async (req: Aut
         const imagePath = path.join(uploadsDir, imageName);
         fs.writeFileSync(imagePath, req.file.buffer);
 
-        const thumbnail = (req.body as any)?.thumbnail || null;
+        const thumbnail = await generateThumbnail(req.file.buffer);
         const stmt = db.prepare("INSERT INTO reports (title, platform, creator_id, result_json, user_input, image_path, allow_download, thumbnail, type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
         const dbResult = stmt.run(result.productName, result.platform, req.userId, JSON.stringify(result), userInput, imageName, 1, thumbnail, "analysis");
 
@@ -909,6 +911,19 @@ function logAccess(reportId: string | number, userId: number, action: 'view' | '
 
 function isPermValid(perm: any) {
   return !perm.expires_at || new Date(perm.expires_at) > new Date();
+}
+
+/** 使用 sharp 生成缩略图，返回 base64 字符串 */
+async function generateThumbnail(buffer: Buffer, maxWidth = 200): Promise<string> {
+  try {
+    const thumbnail = await sharp(buffer)
+      .resize({ width: maxWidth, fit: "inside" })
+      .jpeg({ quality: 70 })
+      .toBuffer();
+    return `data:image/jpeg;base64,${thumbnail.toString("base64")}`;
+  } catch {
+    return "";
+  }
 }
 
 // ── Reports: shared-with-me (must come BEFORE /:id) ──────────────────────────
